@@ -1,0 +1,14 @@
+.list {
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+}
+
+.loader {
+    width: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
