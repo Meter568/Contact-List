@@ -1,0 +1,12 @@
+{
+  "contacts": [
+    {
+      "id": "OzYyTq5I3lY",
+      "firstName": "Jhon",
+      "lastName": "Doe",
+      "email": "jhondoe@gmail.com",
+      "phone": "+380901234567"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import styles from './ContactForm.module.css';
 
 function ContactForm({ currentContact, onSave, onDelete, clearContact }) {
-    const [prevContactId, setPrevContactId] = useState(currentContact.id);
+    const prevContactId = useRef(currentContact.id);
     const [contact, setContact] = useState(currentContact);
 
-    if (currentContact.id !== prevContactId) {
-        setPrevContactId(currentContact.id);
+    if (currentContact.id !== prevContactId.current) {
+        prevContactId.current = currentContact.id;
         setContact(currentContact);
     }
 

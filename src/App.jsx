@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import ContactList from './components/ContactList/ContactList';
 import ContactForm from './components/ContactForm/ContactForm';
+import contactApi from './api/contact-service';
 
 import styles from './App.module.css';
 
@@ -19,37 +20,44 @@ const createEmptyContact = () => {
 function App() {
     const [contacts, setContacts] = useState([]);
     const [currentContact, setCurrentContact] = useState(createEmptyContact());
+    const [isLoading, setIsLoading] = useState(false);
 
     const clearContact = () => {
         setCurrentContact(createEmptyContact());
     };
 
     useEffect(() => {
-        const contacts = JSON.parse(localStorage.getItem('contacts'));
-        if (!contacts) {
-            setContacts([]);
-        } else {
-            setContacts([...contacts]);
-        }
+        setIsLoading(true);
+        contactApi
+            .get('/')
+            .then(({ data }) => {
+                if (!data) {
+                    setContacts([]);
+                } else {
+                    setContacts(data);
+                }
+            })
+            .catch((error) => console.log(error))
+            .finally(() => setIsLoading(false));
     }, []);
 
     const addContact = (contact) => {
         contact.id = uuidv4();
-        setContacts((prevContacts) => {
-            const contacts = [...prevContacts, contact];
-            saveToStorage(contacts);
-            return contacts;
-        });
+        contactApi
+            .post('/', contact)
+            .then(({ data }) => setContacts((prevContacts) => [...prevContacts, data]))
+            .catch((error) => console.log(error));
         setCurrentContact(createEmptyContact());
     };
 
     const updateContact = (contact) => {
-        setContacts((prevContacts) => {
-            const contacts = prevContacts.map((item) => (item.id === contact.id ? contact : item));
-            saveToStorage(contacts);
-            setCurrentContact(contact);
-            return contacts;
-        });
+        contactApi
+            .put(`/${contact.id}`, contact)
+            .then(({ data }) =>
+                setContacts((prevContacts) => prevContacts.map((item) => (item.id === data.id ? data : item))),
+            )
+            .catch((error) => console.log(error));
+        setCurrentContact(contact);
     };
 
     const saveContact = (contact) => {
@@ -61,16 +69,11 @@ function App() {
     };
 
     const deleteContact = (id) => {
-        setContacts((prevContacts) => {
-            const contacts = prevContacts.filter((contact) => contact.id !== id);
-            saveToStorage(contacts);
-            return contacts;
-        });
+        contactApi
+            .delete(`/${id}`)
+            .then(({ data }) => setContacts((prevContacts) => prevContacts.filter((contact) => contact.id !== data.id)))
+            .catch((error) => console.log(error));
         setCurrentContact(createEmptyContact());
-    };
-
-    const saveToStorage = (arrContacts) => {
-        localStorage.setItem('contacts', JSON.stringify(arrContacts));
     };
 
     const selectContact = (contact) => {
@@ -85,6 +88,7 @@ function App() {
             <div className={styles.main}>
                 <ContactList
                     contacts={contacts}
+                    isLoading={isLoading}
                     onDelete={deleteContact}
                     onSelect={selectContact}
                 />
