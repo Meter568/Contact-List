@@ -1,8 +1,15 @@
 import { useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+
+import { addContact, clearContact, deleteContact, updateContact } from '../../store/actions/contactActions';
+import contactApi from '../../api/contact-service';
 
 import styles from './ContactForm.module.css';
 
-function ContactForm({ currentContact, onSave, onDelete, clearContact }) {
+function ContactForm() {
+    const currentContact = useSelector((state) => state.currentContact);
+    const dispatch = useDispatch();
+
     const prevContactId = useRef(currentContact.id);
     const [contact, setContact] = useState(currentContact);
 
@@ -43,13 +50,27 @@ function ContactForm({ currentContact, onSave, onDelete, clearContact }) {
         if (!contact.id) {
             clearState();
         } else {
-            clearContact();
+            dispatch(clearContact());
+        }
+    };
+
+    const saveContact = (contact) => {
+        if (!contact.id) {
+            contactApi
+                .post('/', contact)
+                .then(({ data }) => dispatch(addContact(data)))
+                .catch((error) => console.log(error));
+        } else {
+            contactApi
+                .put(`/${contact.id}`, contact)
+                .then(({ data }) => dispatch(updateContact(data)))
+                .catch((error) => console.log(error));
         }
     };
 
     const onFormSave = (event) => {
         event.preventDefault();
-        onSave({
+        saveContact({
             ...contact,
         });
         if (!contact.id) {
@@ -60,8 +81,10 @@ function ContactForm({ currentContact, onSave, onDelete, clearContact }) {
     const onContactDelete = (event) => {
         event.preventDefault();
         event.stopPropagation();
-        onDelete(currentContact.id);
-        clearContact();
+        contactApi
+            .delete(`/${currentContact.id}`)
+            .then(({ data }) => dispatch(deleteContact(data.id)))
+            .catch((error) => console.log(error));
     };
 
     return (
