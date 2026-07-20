@@ -68,9 +68,9 @@ function ContactForm() {
         }
     };
 
-    const onFormSave = (event) => {
+    const onFormSave = async (event) => {
         event.preventDefault();
-        saveContact({ ...contact });
+        await saveContact({ ...contact });
         if (!contact.id) {
             clearState();
         }
