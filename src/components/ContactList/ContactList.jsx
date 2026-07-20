@@ -14,25 +14,31 @@ function ContactList() {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        setIsLoading(true);
-        contactApi
-            .get('/')
-            .then(({ data }) => {
+        const getContactsFromServer = async () => {
+            setIsLoading(true);
+            try {
+                const { data } = await contactApi.get('/');
                 if (!data) {
                     dispatch(getContacts([]));
                 } else {
                     dispatch(getContacts(data));
                 }
-            })
-            .catch((error) => console.log(error))
-            .finally(() => setIsLoading(false));
+            } catch (error) {
+                console.log(error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        getContactsFromServer();
     }, [dispatch]);
 
-    const onDelete = (id) => {
-        contactApi
-            .delete(`/${id}`)
-            .then(({ data }) => dispatch(deleteContact(data.id)))
-            .catch((error) => console.log(error));
+    const onDelete = async (id) => {
+        try {
+            const { data } = await contactApi.delete(`/${id}`);
+            dispatch(deleteContact(data.id));
+        } catch (error) {
+            console.log(error);
+        }
     };
 
     return (

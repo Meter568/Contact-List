@@ -54,37 +54,37 @@ function ContactForm() {
         }
     };
 
-    const saveContact = (contact) => {
-        if (!contact.id) {
-            contactApi
-                .post('/', contact)
-                .then(({ data }) => dispatch(addContact(data)))
-                .catch((error) => console.log(error));
-        } else {
-            contactApi
-                .put(`/${contact.id}`, contact)
-                .then(({ data }) => dispatch(updateContact(data)))
-                .catch((error) => console.log(error));
+    const saveContact = async (contact) => {
+        try {
+            if (!contact.id) {
+                const { data } = await contactApi.post('/', contact);
+                dispatch(addContact(data));
+            } else {
+                const { data } = await contactApi.put(`/${contact.id}`, contact);
+                dispatch(updateContact(data));
+            }
+        } catch (error) {
+            console.log(error);
         }
     };
 
     const onFormSave = (event) => {
         event.preventDefault();
-        saveContact({
-            ...contact,
-        });
+        saveContact({ ...contact });
         if (!contact.id) {
             clearState();
         }
     };
 
-    const onContactDelete = (event) => {
+    const onContactDelete = async (event) => {
         event.preventDefault();
         event.stopPropagation();
-        contactApi
-            .delete(`/${currentContact.id}`)
-            .then(({ data }) => dispatch(deleteContact(data.id)))
-            .catch((error) => console.log(error));
+        try {
+            const { data } = await contactApi.delete(`/${currentContact.id}`);
+            dispatch(deleteContact(data.id));
+        } catch (error) {
+            console.log(error);
+        }
     };
 
     return (
