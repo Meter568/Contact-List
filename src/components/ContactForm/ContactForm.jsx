@@ -1,8 +1,12 @@
 import { useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { addContact, clearContact, deleteContact, updateContact } from '../../store/actions/contactActions';
-import contactApi from '../../api/contact-service';
+import {
+    addContactAction,
+    clearContact,
+    deleteContactAction,
+    updateContactAction,
+} from '../../store/actions/contactActions';
 
 import styles from './ContactForm.module.css';
 
@@ -54,37 +58,20 @@ function ContactForm() {
         }
     };
 
-    const saveContact = async (contact) => {
-        try {
-            if (!contact.id) {
-                const { data } = await contactApi.post('/', contact);
-                dispatch(addContact(data));
-            } else {
-                const { data } = await contactApi.put(`/${contact.id}`, contact);
-                dispatch(updateContact(data));
-            }
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    const onFormSave = async (event) => {
+    const onFormSave = (event) => {
         event.preventDefault();
-        await saveContact({ ...contact });
         if (!contact.id) {
+            dispatch(addContactAction({ ...contact }));
             clearState();
+        } else {
+            dispatch(updateContactAction({ ...contact }));
         }
     };
 
-    const onContactDelete = async (event) => {
+    const onContactDelete = (event) => {
         event.preventDefault();
         event.stopPropagation();
-        try {
-            const { data } = await contactApi.delete(`/${currentContact.id}`);
-            dispatch(deleteContact(data.id));
-        } catch (error) {
-            console.log(error);
-        }
+        dispatch(deleteContactAction(contact.id));
     };
 
     return (

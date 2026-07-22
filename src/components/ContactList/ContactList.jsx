@@ -3,8 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { BeatLoader } from 'react-spinners';
 
 import ContactItem from '../ContactItem/ContactItem';
-import contactApi from '../../api/contact-service';
-import { deleteContact, getContacts } from '../../store/actions/contactActions';
+import { getContactsAction } from '../../store/actions/contactActions';
 
 import styles from './ContactList.module.css';
 
@@ -14,32 +13,10 @@ function ContactList() {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        const getContactsFromServer = async () => {
-            setIsLoading(true);
-            try {
-                const { data } = await contactApi.get('/');
-                if (!data) {
-                    dispatch(getContacts([]));
-                } else {
-                    dispatch(getContacts(data));
-                }
-            } catch (error) {
-                console.log(error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        getContactsFromServer();
+        setIsLoading(true);
+        dispatch(getContactsAction());
+        setIsLoading(false);
     }, [dispatch]);
-
-    const onDelete = async (id) => {
-        try {
-            const { data } = await contactApi.delete(`/${id}`);
-            dispatch(deleteContact(data.id));
-        } catch (error) {
-            console.log(error);
-        }
-    };
 
     return (
         <div className={isLoading ? styles.loader : styles.list}>
@@ -50,7 +27,6 @@ function ContactList() {
                             <ContactItem
                                 key={contact.id}
                                 contact={contact}
-                                onDelete={onDelete}
                             />
                         );
                     })
