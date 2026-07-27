@@ -1,0 +1,28 @@
+{
+    "plugins": ["@ianvs/prettier-plugin-sort-imports"],
+    "printWidth": 120,
+    "tabWidth": 4,
+    "useTabs": false,
+    "semi": true,
+    "singleQuote": true,
+    "jsxSingleQuote": false,
+    "trailingComma": "all",
+    "bracketSpacing": true,
+    "bracketSameLine": false,
+    "arrowParens": "always",
+    "endOfLine": "lf",
+    "importOrder": [
+        "<BUILTIN_MODULES>",
+        "",
+        "^react",
+        "<THIRD_PARTY_MODULES>",
+        "",
+        "^(\\.\/|\\.\\.\/)+[a-z][\\d\\D]*(.js)?(?<!css|scss|sass)$",
+        "",
+        "^(\\.\/|\\.\\.\/)+[A-Z][\\d\\D]*(.jsx)?(?<!css|scss|sass)$",
+        "",
+        "\\.(css|scss|sass)$",
+        ""
+    ],
+    "importOrderSafeSideEffects": ["\\.(css|scss|sass)$"]
+}

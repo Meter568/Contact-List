@@ -6,9 +6,11 @@
     text-align: center;
 }
 
-.loader {
+.loader,
+.error {
     width: 200px;
     display: flex;
     justify-content: center;
     align-items: center;
+    text-align: center;
 }

@@ -1,10 +1,13 @@
-import { applyMiddleware, createStore } from 'redux';
+import { configureStore } from '@reduxjs/toolkit';
 import { createLogger } from 'redux-logger';
-import contactsReducer from './reducers/contactsReducer';
-import { composeWithDevToolsDevelopmentOnly } from '@redux-devtools/extension';
+
+import contactReducer from './slices/contactSlice';
 
 const logger = createLogger();
 
-const middleware = applyMiddleware(logger);
-
-export default createStore(contactsReducer, composeWithDevToolsDevelopmentOnly(middleware));
+export default configureStore({
+    reducer: {
+        contactList: contactReducer,
+    },
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(logger),
+});

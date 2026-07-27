@@ -1,27 +1,26 @@
 import { useDispatch } from 'react-redux';
 
-import { selectContact } from '../../store/actions/contactActions';
+import { deleteContact, selectContact } from '../../store/slices/contactSlice';
 
 import styles from './ContactItem.module.css';
 
-function ContactItem({ contact, onDelete }) {
+function ContactItem({ contact }) {
     const dispatch = useDispatch();
 
     const onContactSelect = () => {
         dispatch(selectContact(contact));
     };
+
+    const onContactDelete = () => {
+        dispatch(deleteContact(contact.id));
+    };
+
     return (
-        <div
-            className={styles.contact}
-            onDoubleClick={onContactSelect}
-        >
+        <div className={styles.contact} onDoubleClick={onContactSelect}>
             <span>
                 {contact.firstName} {contact.lastName}
             </span>
-            <button
-                className={styles.btn}
-                onClick={() => onDelete(contact.id)}
-            >
+            <button className={styles.btn} onClick={() => onContactDelete(contact.id)}>
                 X
             </button>
         </div>

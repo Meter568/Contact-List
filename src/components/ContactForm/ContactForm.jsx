@@ -1,13 +1,12 @@
 import { useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { addContact, clearContact, deleteContact, updateContact } from '../../store/actions/contactActions';
-import contactApi from '../../api/contact-service';
+import { clearContact, createContact, deleteContact, updateContact } from '../../store/slices/contactSlice';
 
 import styles from './ContactForm.module.css';
 
 function ContactForm() {
-    const currentContact = useSelector((state) => state.currentContact);
+    const currentContact = useSelector((state) => state.contactList.currentContact);
     const dispatch = useDispatch();
 
     const prevContactId = useRef(currentContact.id);
@@ -18,10 +17,10 @@ function ContactForm() {
         setContact(currentContact);
     }
 
-    const onInputChange = (event) => {
+    const onInputChange = ({ target: { name, value } }) => {
         setContact((prevContact) => ({
             ...prevContact,
-            [event.target.name]: event.target.value,
+            [name]: value,
         }));
     };
 
@@ -54,44 +53,30 @@ function ContactForm() {
         }
     };
 
-    const saveContact = async (contact) => {
-        try {
-            if (!contact.id) {
-                const { data } = await contactApi.post('/', contact);
-                dispatch(addContact(data));
-            } else {
-                const { data } = await contactApi.put(`/${contact.id}`, contact);
-                dispatch(updateContact(data));
-            }
-        } catch (error) {
-            console.log(error);
+    const saveContact = (contact) => {
+        if (!contact.id) {
+            dispatch(createContact(contact));
+        } else {
+            dispatch(updateContact(contact));
         }
     };
 
-    const onFormSave = async (event) => {
+    const onFormSave = (event) => {
         event.preventDefault();
-        await saveContact({ ...contact });
+        saveContact({ ...contact });
         if (!contact.id) {
             clearState();
         }
     };
 
-    const onContactDelete = async (event) => {
+    const onContactDelete = (event) => {
         event.preventDefault();
         event.stopPropagation();
-        try {
-            const { data } = await contactApi.delete(`/${currentContact.id}`);
-            dispatch(deleteContact(data.id));
-        } catch (error) {
-            console.log(error);
-        }
+        dispatch(deleteContact(contact.id));
     };
 
     return (
-        <form
-            className={styles.form}
-            onSubmit={onFormSave}
-        >
+        <form className={styles.form} onSubmit={onFormSave}>
             <div className={styles.inputs}>
                 <input
                     type="text"
@@ -101,10 +86,7 @@ function ContactForm() {
                     onChange={onInputChange}
                     required
                 />
-                <button
-                    className={styles['btn-clear']}
-                    onClick={onClearInput}
-                >
+                <button className={styles['btn-clear']} onClick={onClearInput}>
                     X
                 </button>
             </div>
@@ -117,56 +99,29 @@ function ContactForm() {
                     onChange={onInputChange}
                     required
                 />
-                <button
-                    className={styles['btn-clear']}
-                    onClick={onClearInput}
-                >
+                <button className={styles['btn-clear']} onClick={onClearInput}>
                     X
                 </button>
             </div>
             <div className={styles.inputs}>
-                <input
-                    type="email"
-                    name="email"
-                    placeholder="Email"
-                    value={contact.email}
-                    onChange={onInputChange}
-                />
-                <button
-                    className={styles['btn-clear']}
-                    onClick={onClearInput}
-                >
+                <input type="email" name="email" placeholder="Email" value={contact.email} onChange={onInputChange} />
+                <button className={styles['btn-clear']} onClick={onClearInput}>
                     X
                 </button>
             </div>
             <div className={styles.inputs}>
-                <input
-                    type="tel"
-                    name="phone"
-                    placeholder="Phone"
-                    value={contact.phone}
-                    onChange={onInputChange}
-                />
-                <button
-                    className={styles['btn-clear']}
-                    onClick={onClearInput}
-                >
+                <input type="tel" name="phone" placeholder="Phone" value={contact.phone} onChange={onInputChange} />
+                <button className={styles['btn-clear']} onClick={onClearInput}>
                     X
                 </button>
             </div>
             <div className={styles.btns}>
-                <button
-                    className={styles.btn}
-                    onClick={onFormNew}
-                >
+                <button className={styles.btn} onClick={onFormNew}>
                     New
                 </button>
                 <button className={styles.btn}>Save</button>
                 {contact.id && (
-                    <button
-                        className={styles.btn}
-                        onClick={onContactDelete}
-                    >
+                    <button className={styles.btn} onClick={onContactDelete}>
                         Delete
                     </button>
                 )}
