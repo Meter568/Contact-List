@@ -8,6 +8,9 @@ A web application developed using React and Vite that allows users to manage the
 - Vite
 - Redux Toolkit
 - JSON-Server
+- Formik
+- Yup
+- Material UI
 
 ## Installation
 

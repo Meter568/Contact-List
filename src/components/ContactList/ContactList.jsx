@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { MoonLoader } from 'react-spinners';
+import { CircleLoader } from 'react-spinners';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 
 import { getContacts } from '../../store/slices/contactSlice';
 
@@ -19,21 +22,28 @@ function ContactList() {
     return (
         <>
             {isFetching && (
-                <div className={styles.loader}>
-                    <MoonLoader />
-                </div>
+                <Box className={styles.loader}>
+                    <CircleLoader color="#3f50b5" />
+                </Box>
             )}
-            {error && <div className={styles.error}>{error}</div>}
+            {error && <Box className={styles.error}>{error}</Box>}
             {!isFetching && !error && (
-                <div className={styles.list}>
+                <Box className={styles.list}>
                     {contacts.length > 0 ? (
-                        contacts.map((contact) => {
-                            return <ContactItem key={contact.id} contact={contact} />;
-                        })
+                        <List sx={{ paddingBlockStart: '0px' }}>
+                            {contacts.map((contact) => (
+                                <ListItem
+                                    key={contact.id}
+                                    sx={{ paddingInline: '2px', paddingBlockStart: '0px', paddingBlockEnd: '15px' }}
+                                >
+                                    <ContactItem key={contact.id} contact={contact} />
+                                </ListItem>
+                            ))}
+                        </List>
                     ) : (
-                        <div>No contacts</div>
+                        <Box>No contacts</Box>
                     )}
-                </div>
+                </Box>
             )}
         </>
     );

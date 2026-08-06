@@ -1,4 +1,11 @@
 import { useDispatch } from 'react-redux';
+import DeleteIcon from '@mui/icons-material/Delete';
+import PersonIcon from '@mui/icons-material/Person';
+import { Box } from '@mui/material';
+import Avatar from '@mui/material/Avatar';
+import IconButton from '@mui/material/IconButton';
+import ListItemAvatar from '@mui/material/ListItemAvatar';
+import ListItemText from '@mui/material/ListItemText';
 
 import { deleteContact, selectContact } from '../../store/slices/contactSlice';
 
@@ -16,14 +23,19 @@ function ContactItem({ contact }) {
     };
 
     return (
-        <div className={styles.contact} onDoubleClick={onContactSelect}>
-            <span>
+        <Box className={styles.contact} onDoubleClick={onContactSelect}>
+            <ListItemAvatar>
+                <Avatar sx={{ width: 35, height: 35 }}>
+                    <PersonIcon />
+                </Avatar>
+            </ListItemAvatar>
+            <ListItemText>
                 {contact.firstName} {contact.lastName}
-            </span>
-            <button className={styles.btn} onClick={() => onContactDelete(contact.id)}>
-                X
-            </button>
-        </div>
+            </ListItemText>
+            <IconButton color="error" onClick={() => onContactDelete(contact.id)}>
+                <DeleteIcon />
+            </IconButton>
+        </Box>
     );
 }
 

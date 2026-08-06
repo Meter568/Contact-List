@@ -12,31 +12,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-
 }
 
-input {
-    padding: 5px 10px;
-}
-
-.btns {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-}
-
-.btn {
-    padding: 5px 10px;
-    background-color: transparent;
-    border: 1px solid black;
-    cursor: pointer;
-}
-
-.btn-clear {
-    padding: 4px 8px;
-    background-color: transparent;
-    border: 1px solid red;
+.error {
     color: red;
-    cursor: pointer;
 }
